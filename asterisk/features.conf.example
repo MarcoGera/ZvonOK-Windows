@@ -1,0 +1,15 @@
+; ============================================================================
+;  Пример features.conf для Asterisk (перевод по DTMF)
+;  Скопируйте в /etc/asterisk/features.conf и выполните:
+;      asterisk -rx "features reload"
+;  Для ZvonOK эти коды не обязательны: у него есть кнопки перевода.
+; ============================================================================
+
+[general]
+transferdigittimeout => 3
+atxfernoanswertimeout => 15
+atxferdropcall => no
+
+[featuremap]
+blindxfer => #1
+atxfer => *2

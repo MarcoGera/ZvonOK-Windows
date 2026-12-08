@@ -1,0 +1,12 @@
+﻿.venv/
+data/
+dist/
+installer/
+build/SIPDesk/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.spec
+Thumbs.db
+.DS_Store
+*.log

@@ -1,0 +1,37 @@
+; ============================================================================
+;  Пример dialplan для ZvonOK
+;  Скопируйте в /etc/asterisk/extensions.conf (в контекст [internal])
+;  и выполните: asterisk -rx "dialplan reload"
+; ============================================================================
+
+[internal]
+; Внутренние звонки на добавочные 1000-1999
+exten => _1XXX,1,NoOp(Внутренний звонок ${EXTEN} от ${CALLERID(num)})
+ same => n,Dial(PJSIP/${EXTEN},30,tT)
+ same => n,Hangup()
+
+; Исходящие через транк (пример: 9 + номер)
+exten => _9XXXXXXXXXX,1,NoOp(Исходящий ${EXTEN} от ${CALLERID(num)})
+ same => n,Dial(PJSIP/${EXTEN:1}@trunk,60,tT)
+ same => n,Hangup()
+
+; Голосовая почта
+exten => *97,1,VoiceMailMain(${CALLERID(num)}@default)
+
+; ---------------------------------------------------------------------------
+; Переводы
+;
+; Слепой перевод: ZvonOK отправляет REFER с Refer-To: <номер>.
+; Asterisk принимает его, если у endpoint стоит allow_transfer=yes, и
+; соединяет вызывающего с указанным номером по этому же контексту.
+;
+; Консультативный перевод: ZvonOK отправляет REFER с Replaces.
+; Asterisk/PJSIP поддерживает Replaces «из коробки» — дополнительных
+; настроек не требуется, если allow_transfer=yes.
+;
+; Если нужен перевод по DTMF (для телефонов без кнопки Transfer),
+; включите в features.conf:
+;     [featuremap]
+;     blindxfer => #1
+;     atxfer => *2
+; ---------------------------------------------------------------------------

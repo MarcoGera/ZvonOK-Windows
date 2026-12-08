@@ -1,0 +1,87 @@
+; ============================================================================
+;  Пример настройки Asterisk (chan_pjsip) для ZvonOK
+;  Скопируйте нужные секции в /etc/asterisk/pjsip.conf и перезагрузите:
+;      asterisk -rx "pjsip reload"
+;  Замените пароли и добавочные номера на свои.
+; ============================================================================
+
+[global]
+type=global
+user_agent=Asterisk PBX
+
+; ---------------------------------------------------------------- транспорты
+[transport-udp]
+type=transport
+protocol=udp
+bind=0.0.0.0:5060
+; Если Asterisk за NAT — раскомментируйте и укажите внешний адрес:
+; external_media_address=203.0.113.10
+; external_signaling_address=203.0.113.10
+; local_net=192.168.0.0/16
+
+[transport-tcp]
+type=transport
+protocol=tcp
+bind=0.0.0.0:5060
+
+; ------------------------------------------------------- шаблоны для клиентов
+[endpoint-internal](!)
+type=endpoint
+context=internal
+disallow=all
+allow=ulaw,alaw,g722
+direct_media=no          ; медиа через Asterisk — надёжнее для NAT и удержания
+rtp_symmetric=yes
+force_rport=yes
+rewrite_contact=yes
+allow_transfer=yes       ; разрешает REFER (слепой и консультативный перевод)
+send_pai=yes
+trust_id_inbound=yes
+timers=yes
+timers_min_se=90
+device_state_busy_at=1
+
+[auth-internal](!)
+type=auth
+auth_type=userpass
+
+[aor-internal](!)
+type=aor
+max_contacts=5
+remove_existing=yes
+qualify_frequency=30
+
+; ------------------------------------------------------------- абонент 1001
+[1001](endpoint-internal)
+auth=1001
+aors=1001
+callerid="Иван Петров" <1001>
+
+[1001](auth-internal)
+username=1001
+password=ChangeMe_1001!
+
+[1001](aor-internal)
+
+; ------------------------------------------------------------- абонент 1002
+[1002](endpoint-internal)
+auth=1002
+aors=1002
+callerid="Мария Смирнова" <1002>
+
+[1002](auth-internal)
+username=1002
+password=ChangeMe_1002!
+
+[1002](aor-internal)
+
+; ---------------------------------------------------------------------------
+; В ZvonOK укажите:
+;   Сервер:      IP Asterisk
+;   Порт:        5060
+;   Транспорт:   UDP (или TCP, если включён transport-tcp)
+;   Логин:       1001
+;   Auth ID:     1001 (или оставьте пустым)
+;   Пароль:      ChangeMe_1001!
+;   Домен/Realm: IP Asterisk или домен (необязательно)
+; ---------------------------------------------------------------------------

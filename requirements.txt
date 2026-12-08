@@ -1,0 +1,12 @@
+# Нативный SIP-стек PJSUA2 (готовые колёса для Windows, Python 3.9–3.12).
+# Для Linux/macOS установите pjsua2 из состава pjproject или пакет pjsua2-python.
+pjsua2-wheel==2.15.3; platform_system == "Windows" and python_version < "3.13"
+
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+
+# Настольное приложение Windows (нативное окно, трей, сборка EXE).
+pywebview>=6,<7; platform_system == "Windows"
+pystray>=0.19,<1; platform_system == "Windows"
+pillow>=10,<14; platform_system == "Windows"
+pyinstaller>=6,<7; platform_system == "Windows"
